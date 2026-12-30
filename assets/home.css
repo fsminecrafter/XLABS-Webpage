@@ -1,0 +1,127 @@
+/* The MOSdesk in the hero, and the page's motion. home.js drives both.
+   Without JavaScript, or with reduced motion, everything here is simply
+   shown finished. Only transform and opacity are ever animated. */
+.hero{display:block;padding:20px 0 72px}
+.hero-text{display:grid;grid-template-columns:1.2fr 1fr;gap:18px 48px;align-items:end;margin-bottom:32px}
+.hero-text h1{margin:0;font-size:clamp(38px,5vw,56px);text-wrap:balance}
+.status .dot{flex:none}
+.hero-text .status{margin:0;justify-self:start;grid-column:1/-1}
+.hero-text .lede{margin:0 0 20px}
+
+.desk{position:relative;height:580px;border-radius:10px;overflow:hidden;isolation:isolate;background:linear-gradient(135deg,#091523,#1b5e96);color:#E8EEF2;font-size:14px;line-height:1.45;user-select:none;-webkit-user-select:none}
+.desk ::selection{background:#3DAEE9;color:#0B1620}
+.desk button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.desk :focus-visible{outline:2px solid #8FD3F8;outline-offset:-2px}
+.desk-wall{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.mi{display:inline-block;flex:none;width:32px;height:32px;background:url(mosdesk-icons.png) calc(var(--n,0)*-1*var(--s,32px)) 0/calc(var(--s,32px)*10) var(--s,32px);image-rendering:pixelated}
+.desk-icons{position:absolute;top:16px;left:12px;display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.desk-icons button,.desk-icons a{display:grid;justify-items:center;gap:4px;width:80px;padding:6px 4px;border-radius:4px;text-decoration:none;text-align:center;text-shadow:0 1px 3px #0A1826}
+.desk-icons button:hover,.desk-icons a:hover{background:rgba(185,221,241,.16)}
+.desk-icons .mi{--s:56px;width:56px;height:56px}
+
+.win{position:absolute;padding:0;display:flex;flex-direction:column;min-width:0;border-radius:8px;overflow:hidden;border:1px solid #42606C;background:#101820;box-shadow:0 10px 30px rgba(3,10,18,.5)}
+.win-bar{display:flex;align-items:center;flex:none;height:32px;padding-right:10px;gap:8px;background:#1B2830}
+.win.active .win-bar{background:#22343C}
+.win-title{flex:1;min-width:0;height:100%;padding-left:70px!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9DAFB8!important}
+.win.active .win-title{color:#F2F6F8!important}
+.js .desk:not(.small) .win-title{cursor:grab;touch-action:none}
+.js .desk:not(.small) .win.dragging .win-title{cursor:grabbing}
+.win-b{position:relative;width:18px;height:18px;border-radius:50%;color:#12202A!important}
+.win-b::before{content:"";position:absolute;inset:-7px -4px}
+.win-b svg{display:block}
+.win-b.min{background:#E8B34C!important}.win-b.close{background:#E35D6A!important}
+.win-b:hover{filter:brightness(1.15)}
+.win[data-app=term]{left:11%;top:44px;width:46%;height:372px;z-index:3}
+.win[data-app=files]{left:56%;top:262px;width:41%;height:248px;z-index:1}
+.win[data-app=cube]{left:68%;top:26px;width:24%;height:216px;z-index:2}
+
+.tty{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;background:#0D141A;color:#DDE5EA;font:400 13px/1.65 "JetBrains Mono",ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:#3B4D58 transparent;overflow-wrap:anywhere}
+.tty .out{color:#93A4AE}
+.tty .out a{color:#7CCBF4}
+.tty .cmd::before,.tty label::before{content:"> ";color:#5FE0A0;white-space:pre}
+.tty label{display:none}
+.js .tty label{display:flex}
+.tty input{flex:1;min-width:0;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit;caret-color:#5FE0A0}
+.tty .cursor{background:#DDE5EA}
+
+.files{flex:1;min-height:0;overflow-y:auto;margin:0;padding:12px 10px;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));align-content:start;gap:4px;background:#F4F6F8;color:#22303A;scrollbar-width:thin}
+:root[data-theme=dark] .files{background:#161E25;color:#DDE5EA}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .files{background:#161E25;color:#DDE5EA}}
+.files a{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:4px;text-decoration:none;text-align:center;font-size:13px;line-height:1.3}
+.files a:hover{background:rgba(61,174,233,.18)}
+.files .mi{--s:40px;width:40px;height:40px}
+
+.cube-view{flex:1;display:grid;place-items:center;background:#0B1117;perspective:520px;overflow:hidden}
+.cube{width:84px;height:84px;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(36deg)}
+.cube i{position:absolute;inset:0;transform:var(--f) translateZ(42px);background:var(--c)}
+.cube i:nth-child(1){--f:rotateY(0deg);--c:#3DAEE9}.cube i:nth-child(2){--f:rotateY(90deg);--c:#2584BE}
+.cube i:nth-child(3){--f:rotateY(180deg);--c:#3DAEE9}.cube i:nth-child(4){--f:rotateY(270deg);--c:#2584BE}
+.cube i:nth-child(5){--f:rotateX(90deg);--c:#9BDCFA}.cube i:nth-child(6){--f:rotateX(-90deg);--c:#134B70}
+@keyframes cube{from{transform:rotateX(-24deg) rotateY(36deg)}to{transform:rotateX(-24deg) rotateY(396deg)}}
+
+.panel{position:absolute;inset:auto 0 0;z-index:60;height:46px;display:flex;align-items:stretch;background:#1B2127;border-top:1px solid #3A444C}
+.panel>button{width:48px;display:grid;place-items:center}
+.panel>button:hover,.panel>button[aria-expanded=true]{background:#2B5A72}
+.tasks{display:flex;gap:4px;min-width:0;padding:4px}
+.tasks button{position:relative;display:flex;align-items:center;gap:8px;min-width:0;padding:0 12px;border-radius:5px;color:#C5D0D7}
+.tasks button:hover{background:#2C353C}
+.tasks .mi{--s:22px;width:22px;height:22px}
+.tasks button::after{content:"";position:absolute;left:30%;right:30%;bottom:-3px;height:2px;border-radius:1px;background:#77858F}
+.tasks button.active{background:#454C52;color:#fff}
+.tasks button.active::after{left:4px;right:4px;background:#3DAEE9}
+.tray{margin-left:auto;padding:0 16px;display:grid;align-content:center;justify-items:center;border-left:1px solid #343D44;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tray small{color:#93A4AE;font-size:11px}
+
+.launcher{position:absolute;left:8px;bottom:54px;z-index:59;width:236px;padding:8px;border:1px solid #3F4B54;border-radius:8px;background:#1C2228;box-shadow:0 14px 34px rgba(3,10,18,.6)}
+.launcher a,.launcher button{display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px!important;border-radius:5px;text-align:left;text-decoration:none}
+.launcher a:hover,.launcher button:hover{background:#2F3941}
+.launcher .mi{--s:28px;width:28px;height:28px}
+.launcher hr{border:0;border-top:1px solid #343D44;margin:6px 4px}
+.desk-note{margin:12px 0 0;font-size:15px;color:var(--muted)}
+html:not(.js) :is(.panel>button,.win-b,.tasks,.js-only){display:none!important}
+
+/* window effects */
+.blocks{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,1fr);pointer-events:none}
+.blocks i{background:#22343C;margin:-.5px}
+.desk>.katana{pointer-events:none}
+.desk.asleep .cube,.desk.asleep .cursor{animation-play-state:paused!important}
+
+/* what is being worked on */
+.progress{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:20px 56px;margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
+.progress h3{margin:0 0 8px;font-size:24px;font-weight:500;letter-spacing:-.025em}
+.progress p{margin:0;color:var(--muted);font-size:16px}
+.progress p a{color:var(--accent)}
+.progress ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.progress li{padding:11px 0;border-bottom:1px solid var(--line)}
+
+@media (prefers-reduced-motion:no-preference){
+  .js .desk:not(.ready) .win{opacity:0}
+  .js .cube{animation:cube 14s linear infinite}
+  .nitem,.card h3,.card .more{transition:transform .18s ease-out,border-color .15s,color .15s}
+  .card:hover .more{transform:translateX(4px)}
+  /* the layers of "How the pieces fit" settle onto each other, bottom first */
+  .js .stack.wait li{opacity:0;transform:translateY(-26px)}
+  .js .stack.go li{transition:opacity .35s,transform .5s cubic-bezier(.2,.9,.3,1.12);transition-delay:calc((4 - var(--i,0))*110ms)}
+  /* the roadmap's line grows, and each date appears as the line reaches it */
+  .js .timeline.draw::before{transform:translateX(-50%) scaleY(var(--drawn,0));transform-origin:top}
+  .js .timeline.draw .milestone{opacity:0;transform:translateY(12px);transition:opacity .4s,transform .4s}
+  .js .timeline.draw .milestone.seen{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.nitem,.card *{transition:none}}
+@media (max-width:820px){
+  .hero{padding:24px 0 48px}
+  .hero-text{grid-template-columns:1fr;margin-bottom:28px}
+  .progress{grid-template-columns:1fr}
+  .win[data-app=term]{left:14%}
+}
+@media (max-width:699px){
+  .desk{height:500px;margin:0 -12px}
+  .desk .win{left:8px;right:8px;top:8px;width:auto;height:auto;bottom:54px}
+  html:not(.js) .win:not([data-app=term]),.desk-icons{display:none}
+  .win-title{padding-left:62px!important}
+  .tasks button{padding:0 10px}
+  .tasks button span:last-child{display:none}
+  .launcher a,.launcher button{padding:10px!important}
+  .tty input{font-size:16px}
+  .progress ul{grid-template-columns:1fr}
+}
